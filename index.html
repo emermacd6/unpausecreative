@@ -1247,6 +1247,18 @@ body.pf-lock .hw-col{animation-play-state:paused}
   .vc-p{background:radial-gradient(circle at 90% 30%,rgba(249,97,48,.28),transparent 60%),linear-gradient(180deg,#171717,#0b0b0b)!important}
   .vc-rail .vcard{flex:0 0 190px!important}
 }
+
+.vc-rail .vcard.playing{flex:0 0 300px}.vp-in iframe{transform-origin:0 0;right:auto;bottom:auto;object-fit:initial}
+.vp-x{left:6px!important;right:auto!important;top:6px!important}
+.vc-info{scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+.vc-info::-webkit-scrollbar,.pf-scroll::-webkit-scrollbar{width:6px}.vc-info::-webkit-scrollbar-thumb{background:var(--orange);border-radius:3px}.vc-info::-webkit-scrollbar-track{background:transparent}
+@media (max-width:900px){
+  .vc-rail .vcard.playing{flex:0 0 min(78vw,300px)!important}
+  .pf-card.playing{column-span:all;width:min(100%,320px);margin-left:auto;margin-right:auto}
+}
+  header.site .navlinks a.nav-cap{background:var(--orange);color:var(--ink);border-radius:16px;padding:6px 14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+  header.site .navlinks a.nav-cap span{font-size:.55rem;letter-spacing:.1em;background:var(--ink);color:var(--orange);border-radius:8px;padding:1px 6px}
+  header.site .navlinks a.nav-cap:hover{background:var(--paper);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1302,6 +1314,7 @@ body.pf-lock .hw-col{animation-play-state:paused}
     <a href="#why">Why Us</a>
     <a href="#founder">About</a>
     <a href="#contact" class="nav-work">PM Us</a>
+    <a href="captions/" class="nav-cap">字幕包 <span>SOON</span></a>
   </nav>
   <button id="mobileNavToggle" class="mobile-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -1316,6 +1329,7 @@ body.pf-lock .hw-col{animation-play-state:paused}
   <a href="#why">Why Us</a>
   <a href="#founder">About</a>
   <a href="#contact">PM Us</a>
+  <a href="captions/" style="color:var(--orange)">字幕包 · 开发中</a>
 </nav>
 
 
@@ -1658,12 +1672,15 @@ body.pf-lock .hw-col{animation-play-state:paused}
     const NAMES={"1V9tBOlN-_2-zzSdMxZ511aBzQaHbHDmT": "reel-01", "114ML7km4aSp53V9syHNFAX3F1MsI7rH9": "reel-02", "1r62ehPGu-B7WO88LsIaRN6_IxFJwtwfM": "reel-03", "1ugD5e-M-rIXK2U8IfwPe2by7koGDo00K": "reel-04", "1nKsZUQFLsGIJ825e17izU7PceV_pc7M9": "property-01", "1SAhc4K9DU1tfShjisCA2RQoxNBq8rB_q": "property-02", "11THGRf6r5wZnF3ZfgyPG8OG6xJJ2UV-b": "car-detailing", "1qfRZyMzZgSlyXD8MMzayxXOcVC7EPNOe": "reel-05", "1eQjLUQ_13zqQDjrnmE-5T9EFj_i1woWB": "ip-01", "1njOlnWaVEEeZVSxY0PGs4YtGfnA7S5C_": "ip-02", "1avSh6s-ULmvPr8K_1zgvSzJ3x0YDebo0": "ai-02", "1NpaOMbvDDFjV4JM2BrdXWJyvpVfzy3U6": "dr-chong", "1EXZn2FKccuuIukAqPjdqHtBgwxot4SPF": "ai-property", "1RbEx5tDubm388jqBkjQ_g7OqaVPeRUfq": "tx-01", "1A32CtPChhSigNk79SVDF67lKEzSZHXWi": "tx-02", "1zVyvjoI7WVEjbWofNDyvE-L8KVLKvjLX": "tx-03", "16w6tKYsIjBHlDyZVEswmzDI97eTLQolc": "tx-04", "13t5yInBlPvM-gKZzLO5w1eYIvuQ1Jqq0": "gx-bank", "1Qsu6yHaat4WmkSuHfnTGqG-1JlKtxScv": "togeya", "1vMybvVv19NG42--yd1I4KsGgTAyf7Eug": "abacus"};
     let cur=null;
     function stop(){ if(!cur)return; const t=cur.querySelector('.vthumb'); const p=t&&t.querySelector('.vp-in'); if(p)p.remove(); cur.classList.remove('playing'); cur=null; }
+    function fit(){ if(!cur)return; const t=cur.querySelector('.vthumb'), f=t&&t.querySelector('.vp-in iframe'); if(!f)return;
+      const w=t.clientWidth, h=t.clientHeight; if(!w||!h)return; const W=Math.max(340,w), k=w/W; f.style.width=W+'px'; f.style.height=(h/k)+'px'; f.style.transform='scale('+k+')'; }
+    addEventListener('resize',fit);
     function secs(x){const p=x.trim().split(':').map(Number);return p.length===2?p[0]*60+p[1]:p[0];}
     function play(c){
-      if(cur===c)return; stop(); cur=c; c.classList.add('playing');
+      if(cur===c)return; stop(); cur=c; c.classList.add('playing'); if(innerWidth<=900)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}),30);
       const t=c.querySelector('.vthumb'), id=c.dataset.vid, wrap=document.createElement('div'); wrap.className='vp-in';
       const x=document.createElement('button'); x.type='button'; x.className='vp-x'; x.textContent='✕'; x.setAttribute('aria-label','关闭'); x.addEventListener('click',e=>{e.stopPropagation();stop();});
-      function drive(){wrap.innerHTML=''; const f=document.createElement('iframe'); f.src='https://drive.google.com/file/d/'+id+'/preview'; f.allow='autoplay; fullscreen'; f.allowFullscreen=true; wrap.appendChild(f); wrap.appendChild(x);}
+      function drive(){wrap.innerHTML=''; const f=document.createElement('iframe'); f.src='https://drive.google.com/file/d/'+id+'/preview'; f.allow='autoplay; fullscreen'; f.allowFullscreen=true; wrap.appendChild(f); wrap.appendChild(x); if(!wrap.isConnected)t.appendChild(wrap); fit(); requestAnimationFrame(()=>{fit();setTimeout(fit,120);});}
       const nm=NAMES[id];
       if(nm){
         const v=document.createElement('video'); v.playsInline=true; v.controls=true; v.autoplay=true; v.setAttribute('playsinline','');
